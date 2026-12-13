@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finops-genai-worker
+  namespace: finops-lakehouse
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: finops-genai-worker
+  template:
+    metadata:
+      labels:
+        app: finops-genai-worker
+    spec:
+      containers:
+        - name: worker
+          image: k3d-finops-registry:5050/finops-pipeline:v1
+          imagePullPolicy: Always
+          command: ["python", "-m", "src.worker"]
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+            - secretRef:
+                name: pipeline-secrets
+          livenessProbe:
+            exec:
+              command: ["python", "-c", "import time, pathlib; p=pathlib.Path('/tmp/worker_healthy'); assert p.exists() and (time.time() - float(p.read_text())) < 15"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: finops-worker-hpa
+  namespace: finops-lakehouse
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: finops-genai-worker
+  minReplicas: 4
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60

@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-dummy-batch
+  namespace: finops-lakehouse
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: producer
+          image: k3d-finops-registry:5050/finops-pipeline:v1
+          command: ["python", "-m", "src.producer"]
+          env:
+            - name: BATCH_SIZE
+              value: "200"
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: build-gold-report
+  namespace: finops-lakehouse
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: gold
+          image: k3d-finops-registry:5050/finops-pipeline:v1
+          command: ["python", "-m", "src.gold_analytics"]
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+            - secretRef:
+                name: pipeline-secrets
