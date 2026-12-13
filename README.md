@@ -1,24 +1,3 @@
-
----
-
-title: K8s GenAI & FinOps Lakehouse
-
-emoji: ☸️
-
-colorFrom: blue
-
-colorTo: green
-
-sdk: docker
-
-app_port: 7860
-
-pinned: false
-
----
-
-
-
 # ☸️ Kubernetes GenAI & FinOps Data Lakehouse Pipeline
 
 
