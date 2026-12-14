@@ -1,5 +1,8 @@
 # ☸️ Kubernetes GenAI & FinOps Data Lakehouse Pipeline
 
+> **🌐 Live Demo:** **[Acessar Control Plane ao Vivo (Render Cloud)](https://k8s-genai-finops-pipeline.onrender.com)**  
+> *(Nota: Hospedado em instância gratuita — caso esteja hibernando por inatividade, o primeiro acesso leva ~40–50 segundos para inicializar o contêiner).*
+
 
 
 Pipeline distribuído, assíncrono e tolerante a falhas projetado para rodar tanto em **Kubernetes (`k3d` / GKE / EKS)** quanto em **Cloud Standalone (Hugging Face Spaces / Docker)** para ingestão, auditoria fiscal/contratual com **IA Generativa (Gemini Structured Outputs + Fallback Determinístico)**, armazenamento colunar **Parquet (`SeaweedFS S3`)** e consolidação analítica **Gold (`DuckDB` + `Polars`)**.
